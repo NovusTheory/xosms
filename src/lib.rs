@@ -748,7 +748,7 @@ impl MediaPlayerThumbnail {
 }
 
 /// Indicates a best effort guess whether this platform needs an event loop pump continuously calling {@link platformRunEventLoop}
-/// 
+///
 /// @remarks On platforms such as macOS xosms will check whether NSApplication main event loop is running at the time of this call
 #[napi]
 pub fn platform_maybe_needs_event_loop_pump() -> bool {
