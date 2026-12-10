@@ -69,6 +69,21 @@ mediaPlayer.dispose();
 if (platformSharesMediaPlayers()) {
   // Ensure only a single MediaPlayer is used
 }
+
+// Sometimes a platform has an event loop that needs to be run. Use this function to determine whether you should run it.
+//
+// Xosms makes a best effort guess whether you should run the loop it is not aware of your applications lifecycle
+// and calling this function could make xosms think you need to run an event loop pump.
+
+if (platformMaybeNeedsEventLoopPump()) {
+  function pump() {
+    // Call platformRunEventLoop() as often as possible or xosms will not function correctly on platforms which need it
+    // setImmediate is used here because it runs on every iteration of the node event loop
+    platformRunEventLoop();
+    setImmediate(pump);
+  }
+  setImmediate(pump);
+}
 ```
 
 # Development

@@ -759,7 +759,7 @@ pub fn platform_maybe_needs_event_loop_pump() -> bool {
 
     if let Some(mtm) = MainThreadMarker::new() {
       let app = NSApplication::sharedApplication(mtm);
-      // Xosms is being initialized in an already running NSApplication environment e.g. Electron. We don't need to an event loop pump
+      // We're in an already running NSApplication environment e.g. Electron. We don't need an event loop pump
       if app.isRunning() {
         return false;
       }
