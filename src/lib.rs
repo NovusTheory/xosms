@@ -747,75 +747,55 @@ impl MediaPlayerThumbnail {
   }
 }
 
-#[cfg(target_os = "macos")]
-#[repr(C)]
-struct RunLoopPump {
-  handle: libuv_sys2::uv_check_t,
+/// Indicates a best effort guess whether this platform needs an event loop pump continuously calling {@link platformRunEventLoop}
+/// 
+/// @remarks On platforms such as macOS xosms will check whether NSApplication main event loop is running at the time of this call
+#[napi]
+pub fn platform_maybe_needs_event_loop_pump() -> bool {
+  #[cfg(target_os = "macos")]
+  {
+    use objc2::MainThreadMarker;
+    use objc2_app_kit::NSApplication;
+
+    if let Some(mtm) = MainThreadMarker::new() {
+      let app = NSApplication::sharedApplication(mtm);
+      // Xosms is being initialized in an already running NSApplication environment e.g. Electron. We don't need to an event loop pump
+      if app.isRunning() {
+        return false;
+      }
+
+      return true;
+    } else {
+      // We're not in the main thread the event loop isn't pumped here
+      return false;
+    }
+  }
+
+  false
 }
 
-#[cfg(target_os = "macos")]
-unsafe extern "C" fn run_event_loop(handle: *mut libuv_sys2::uv_check_t) {
-  use objc2_core_foundation::{CFRunLoop, kCFRunLoopDefaultMode};
+/// Runs the platforms event loop if one exists
+#[napi]
+pub fn platform_run_event_loop() {
+  #[cfg(target_os = "macos")]
+  {
+    use objc2_core_foundation::{CFRunLoop, kCFRunLoopDefaultMode};
 
-  CFRunLoop::run_in_mode(unsafe { kCFRunLoopDefaultMode }, 0.0, true);
+    CFRunLoop::run_in_mode(unsafe { kCFRunLoopDefaultMode }, 0.0, true);
+  }
 }
 
 #[cfg(target_os = "macos")]
 #[napi(module_exports)]
 pub fn init(env: Env) -> napi::bindgen_prelude::Result<()> {
   use objc2::MainThreadMarker;
-  use objc2_app_kit::NSApplication;
 
-  if let Some(mtm) = MainThreadMarker::new() {
-    let app = NSApplication::sharedApplication(mtm);
-    // Xosms is being initialized in an already running NSApplication environment e.g. Electron. We don't need to setup an event loop pump
-    if app.isRunning() {
-      return Ok(());
-    }
-
-    if let Ok(uv_loop_ptr) = env.get_uv_event_loop() {
-      let uv_loop_ptr: *mut libuv_sys2::uv_loop_s = uv_loop_ptr as *mut libuv_sys2::uv_loop_s;
-
-      let pump = Box::new(RunLoopPump {
-        handle: unsafe { std::mem::zeroed() },
-      });
-      let pump_ptr = Box::into_raw(pump);
-      let check_handle_ptr = unsafe { std::ptr::addr_of_mut!((*pump_ptr).handle) };
-
-      unsafe {
-        let init_status = libuv_sys2::uv_check_init(uv_loop_ptr, check_handle_ptr);
-        if init_status != 0 {
-          let _ = Box::from_raw(pump_ptr);
-          return Err(Error::new(
-            Status::GenericFailure,
-            format!("Failed to initialize uv_check: {}", init_status),
-          ));
-        }
-
-        (*check_handle_ptr).data = pump_ptr as *mut std::ffi::c_void;
-
-        let start_status = libuv_sys2::uv_check_start(check_handle_ptr, Some(run_event_loop));
-        if start_status != 0 {
-          return Err(Error::new(
-            Status::GenericFailure,
-            format!("Failed to start uv_check: {}", start_status),
-          ));
-        }
-
-        libuv_sys2::uv_unref(check_handle_ptr as *mut libuv_sys2::uv_handle_t);
-      }
-
-      return Ok(());
-    }
-
-    return Err(Error::new(
-      Status::GenericFailure,
-      "Could not setup platform event loop",
-    ));
-  } else {
+  if MainThreadMarker::new().is_none() {
     return Err(Error::new(
       Status::GenericFailure,
       "This platform requires usage from the main thread!",
     ));
   }
+
+  Ok(())
 }

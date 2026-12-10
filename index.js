@@ -705,5 +705,7 @@ module.exports.MediaPlayerThumbnail = nativeBinding.MediaPlayerThumbnail
 module.exports.ButtonPressedType = nativeBinding.ButtonPressedType
 module.exports.LoopType = nativeBinding.LoopType
 module.exports.MediaPlayerThumbnailType = nativeBinding.MediaPlayerThumbnailType
+module.exports.platformMaybeNeedsEventLoopPump = nativeBinding.platformMaybeNeedsEventLoopPump
+module.exports.platformRunEventLoop = nativeBinding.platformRunEventLoop
 module.exports.platformSharesMediaPlayers = nativeBinding.platformSharesMediaPlayers
 module.exports.PlaybackStatus = nativeBinding.PlaybackStatus

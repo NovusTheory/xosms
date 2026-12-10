@@ -32,7 +32,6 @@ objc2-core-foundation = "0.3"
 objc2-app-kit = "0.3"
 objc2-media-player = "0.3"
 block2 = "0.6"
-libuv-sys2 = "1.52"
 
 [build-dependencies]
 napi-build = "2"

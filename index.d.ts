@@ -144,6 +144,16 @@ export type MediaPlayerThumbnailType =  'file'|
 'uri';
 
 /**
+ * Indicates a best effort guess whether this platform needs an event loop pump continuously calling {@link platformRunEventLoop}
+ *
+ * @remarks On platforms such as macOS xosms will check whether NSApplication main event loop is running at the time of this call
+ */
+export declare function platformMaybeNeedsEventLoopPump(): boolean
+
+/** Runs the platforms event loop if one exists */
+export declare function platformRunEventLoop(): void
+
+/**
  * Indicates whether this platform shares all instances of MediaPlayer
  *
  * @remarks
