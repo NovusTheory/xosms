@@ -74,7 +74,6 @@ if (platformSharesMediaPlayers()) {
 //
 // Xosms makes a best effort guess whether you should run the loop it is not aware of your applications lifecycle
 // and calling this function could make xosms think you need to run an event loop pump.
-
 if (platformMaybeNeedsEventLoopPump()) {
   function pump() {
     // Call platformRunEventLoop() as often as possible or xosms will not function correctly on platforms which need it
